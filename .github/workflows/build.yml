@@ -88,7 +88,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           shopt -s nullglob
-          files=(release/*.exe release/*.dmg release/*.AppImage release/*.deb)
+          all=(release/*.exe release/*.dmg release/*.AppImage release/*.deb)
+          files=()
+          for f in "${all[@]}"; do
+            # electron-builder also writes one big installer that holds both Windows architectures. Nothing uses it and it only confuses people.
+            [[ "$f" =~ ^release/ZimoLedger-Setup-[0-9.]+\.exe$ ]] && continue
+            files+=("$f")
+          done
           if [ ${#files[@]} -eq 0 ]; then echo "No installer was built"; exit 1; fi
           gh release upload "${{ needs.draft.outputs.tag }}" "${files[@]}" --clobber
 
@@ -109,6 +115,8 @@ jobs:
           tag="${{ needs.draft.outputs.tag }}"
           mkdir assets && cd assets
           gh release download "$tag" --pattern '*' --clobber
+          gh release delete-asset "$tag" "ZimoLedger-Setup-${tag#v}.exe" --yes 2>/dev/null || true
+          rm -f "ZimoLedger-Setup-${tag#v}.exe"
           ls
           ls *Setup*x64.exe
           rm -f SHA256SUMS.txt
