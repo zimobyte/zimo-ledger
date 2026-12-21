@@ -1,0 +1,16 @@
+node_modules/
+dist/
+release/
+*.log
+.DS_Store
+Thumbs.db
+docs/screenshots/
+
+# update-signing private keys must never be committed
+*private*.pem
+update-private-key.pem
+
+# ZimoLedger Pro lives in a private repository; these folders are filled in by the release build only
+src/renderer/pro/
+test/pro/
+pro-src/

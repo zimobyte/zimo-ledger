@@ -1,0 +1,51 @@
+# Handoff (for whoever works on this next, human or AI)
+
+ZimoLedger 1.4.0 (formerly "Zimo Folio"). Electron desktop app, TypeScript renderer, no runtime dependencies.
+
+## Rules that must not break
+- Read-only: never ask for, store or send a private key or seed phrase.
+- The network bridge only talks to `ALLOWED_HOSTS` in `electron/security.cjs` (a test keeps it in sync with the data layer).
+- Updates are trusted only through the Ed25519 signature (`electron/update-public-key.pem`). Never relax `electron/updater.cjs`.
+- The update private key lives outside the project (`~/holdsight-update-private.pem`, or the older `~/zimo-folio-update-private.pem`, same key). Never commit it. `.gitignore` and `npm run check` guard this.
+
+## Everyday commands
+```
+npm run check        build + every test + release pre-flight (run before every push)
+npm start            open the app
+npm run e2e          real interface in a browser (needs Playwright)
+npm run dist:win     build the Windows installer into release/
+```
+
+## Where things are
+- `src/renderer/core/`: logic without screens. New in 1.2: `manual.ts`, `pnl.ts`, `insights.ts`, `backup.ts`, `cache.ts`.
+- `src/renderer/ui/`: screens (`views/`), state (`store.ts`), texts (`i18n.ts` English, `locales/` the rest).
+- `electron/`: `main.cjs` (window, IPC), `updater.cjs` (signed multi-server updates), `update-sources.json` (own update servers), `security.cjs`.
+- `scripts/`: build, signing (`sign-release.mjs`), `publish-vps.mjs`, `check-server.mjs`, `check-release.mjs`, e2e.
+- `server/README.md`: how to host updates on your own server.
+
+## Updates, in one picture
+The app asks, in parallel: servers from `electron/update-sources.json`, servers announced by an earlier signed manifest (`userData/update-mirrors.json`), then GitHub. All serve the same `update.json` + `update.json.sig`. Highest signed version wins; installer addresses are tried in order until one gives bytes with the signed SHA-256.
+
+## New texts
+Every new English string needs all 18 translations (`test/locales.test.mjs` fails otherwise; `FALLBACK_OK` can allow English-only strings temporarily).
+
+## Not testable without real hardware
+Packaged Electron startup, the NSIS installer and the silent in-app update on a real Windows PC. The "Windows update smoke test" workflow does the last one; run it once per release line (it is manual). Electron fuses (`build.electronFuses`) are applied by electron-builder at packaging time.
+
+## Ideas not done
+Token approvals inside the app (needs log queries; for now a revoke.cash link), NFTs, DeFi positions beyond staking, tax-software export formats, wallet groups, code-signing certificate for installers.
+
+
+## 1.3.0 map (where things live)
+- `src/renderer/core/risk.ts`, `health.ts`, `privacy.ts`, `goals.ts`, `digest.ts`: pure functions with tests in `test/v130.test.mjs`. `privacy.ts` must list exactly the hosts of `electron/security.cjs` (a test enforces it).
+- `src/renderer/ui/views/risk.ts` (Risk page), `views/trust.ts` (data health and privacy cards in Settings), goals card in `views/alerts.ts`, source dialog in `components.ts` (`sourceDialog`).
+- Wallet groups: `Wallet.group`; scope is `"all"`, a wallet id or `"g:<name>"` (`inScope`, `scopeWalletIds` in `store.ts`).
+- Every new English string needs all 18 translations; `test/locales.test.mjs` fails otherwise. The 1.3.0 texts were translated for 1.3.2 (machine translation: ask a native speaker to review them).
+- Not done yet (ideas, by value): per-wallet cost basis lots and exchange CSV import with FIFO/HIFO, more networks (Litecoin, Dogecoin, XRP), DeFi and NFT positions, code signing.
+
+
+## 2.3.0: merge of three apps (Dec 2026)
+- ZimoLedger (repo zimobyte/zimo-ledger) now holds everything from Sipar and Loupe too: Safety page (src/renderer/core/safety.ts, approvals.ts, links.ts, ui/views/safety.ts), clipboard guard (electron/clipboard-check.cjs), phone alerts (electron/phone.cjs), source-copy self-update (electron/source-update.cjs; update:sign also writes ZimoLedger-Source-<version>.bin).
+- Name changed from Holdsight. Kept on purpose so old installs and keys keep working: data folder "Holdsight", appId io.github.ahoracapzy.holdsight, key file holdsight-update-private.pem, update server holdsight.nettfreedaily.xyz.
+- GitHub repo: zimobyte/zimo-ledger. Old repos (ahoracapzy/holdsight, loupe-wallet-tracker) to be archived after the first release; Sipar stays private.
+- Not done yet: safety page text only in fa/en; no real-Windows test of notifications, clipboard guard, self-update, Discord/Telegram.
