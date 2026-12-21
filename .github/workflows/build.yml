@@ -1,48 +1,117 @@
-name: Build installers
+name: Build and release
+
+# Push a version tag (for example v2.3.0): all three systems are built and a release is published.
+# Or press "Run workflow" in the Actions tab: by default only Windows is built, and the installer is attached to a DRAFT release
+# that only you can see (press "Publish" on it when you are happy).
+# Installers go straight to the release, never through Actions artifact storage, so the account storage limit cannot stop a build.
+# It never runs on its own, so it cannot pile up runs.
 on:
-  workflow_dispatch:
-    inputs:
-      mac:
-        description: 'Also build the macOS version (uses many more minutes)'
-        type: boolean
-        default: false
   push:
     tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      platforms:
+        description: 'Which systems to build'
+        type: choice
+        options: [windows, all]
+        default: windows
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: write
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
+
 jobs:
-  windows:
-    runs-on: windows-latest
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install
-      - run: npm run dist
-        env:
-          CSC_IDENTITY_AUTO_DISCOVERY: false
-      - uses: actions/upload-artifact@v4
-        with:
-          name: heedly-windows
-          path: dist/*.exe
-      - uses: softprops/action-gh-release@v2
-        if: startsWith(github.ref, 'refs/tags/')
-        with:
-          files: dist/*.exe
-  macos:
-    if: ${{ inputs.mac == true }}
-    runs-on: macos-latest
+      - name: Install dependencies (exact versions from package-lock.json when it exists)
+        shell: bash
+        run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
+      - run: npm test
+
+  draft:
+    name: Prepare the release
+    needs: test
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install
-      - run: npm run dist
+      - name: Work out the tag and create one draft release
+        id: tag
+        shell: bash
         env:
-          CSC_IDENTITY_AUTO_DISCOVERY: false
-      - uses: actions/upload-artifact@v4
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then tag="$GITHUB_REF_NAME"; else tag="v$(node -p "require('./package.json').version")"; fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --draft --title "ZimoLedger ${tag#v}" --notes-file .github/release-body.md --target "$GITHUB_SHA"
+
+  installers:
+    name: Installer (${{ matrix.os }})
+    needs: draft
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON((github.event_name == 'push' || inputs.platforms == 'all') && '["windows-latest","macos-latest","ubuntu-latest"]' || '["windows-latest"]') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          name: heedly-macos
-          path: dist/*.dmg
+          node-version: 22
+      - name: Install dependencies (exact versions from package-lock.json when it exists)
+        shell: bash
+        run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
+      - name: Build installers
+        run: npm run dist -- --publish never
+        env:
+          # Installers are not code-signed (no paid certificate). See README for the first-run warning.
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Attach the installers to the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          shopt -s nullglob
+          files=(release/*.exe release/*.dmg release/*.AppImage release/*.deb)
+          if [ ${#files[@]} -eq 0 ]; then echo "No installer was built"; exit 1; fi
+          gh release upload "${{ needs.draft.outputs.tag }}" "${files[@]}" --clobber
+
+  release:
+    name: Publish release
+    # GitHub's macOS machines are sometimes not available for hours. The release must not wait for them: it is published
+    # with whatever was built, as long as the tests passed and the Windows installer exists. A missing Mac installer can be built later.
+    needs: [test, draft, installers]
+    if: ${{ always() && startsWith(github.ref, 'refs/tags/v') && needs.test.result == 'success' && needs.draft.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the Windows installer, add checksums and publish
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag="${{ needs.draft.outputs.tag }}"
+          mkdir assets && cd assets
+          gh release download "$tag" --pattern '*' --clobber
+          ls
+          ls *Setup*x64.exe
+          rm -f SHA256SUMS.txt
+          sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+          gh release upload "$tag" SHA256SUMS.txt --clobber
+          gh release edit "$tag" --draft=false --latest
