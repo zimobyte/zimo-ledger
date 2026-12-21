@@ -121,10 +121,11 @@ describe('release plumbing', () => {
     assert.match(ignore, /^src\/renderer\/pro\/$/m);
     assert.match(ignore, /^test\/pro\/$/m);
   });
-  it('the release workflow connects the private repository only when its token exists', () => {
+  it('the build sends installers straight to the release and never uses Actions artifact storage', () => {
     const wf = fs.readFileSync(path.join(root, '.github/workflows/build.yml'), 'utf8');
-    assert.equal((wf.match(/holdsight-pro/g) ?? []).length, 2);
-    assert.equal((wf.match(/if: env\.PRO_REPO_TOKEN != ''/g) ?? []).length, 4);
+    assert.equal(/upload-artifact|download-artifact/.test(wf), false);
+    assert.ok(/gh release upload/.test(wf) && /--draft/.test(wf));
+    assert.equal(/holdsight-pro|PRO_REPO_TOKEN/.test(wf), false);
   });
   it('no workflow file repeats a setting inside a job (GitHub refuses to start such a file)', () => {
     for (const name of fs.readdirSync(path.join(root, '.github/workflows'))) {
