@@ -323,6 +323,7 @@ export const ja: Partial<Record<TranslationKey, string>> = {
   'settings.dropAtLeast': "{n}%以上の下落",
   'alerts.portfolioDown': "ポートフォリオが24時間で{pct}%下落しました",
   'nav.risk': 'リスク',
+  'nav.safety': "セキュリティ",
   'wallets.group': 'グループ',
   'wallets.groupPlaceholder': 'グループ（任意）。例：貯蓄',
   'risk.overview': 'ポートフォリオの動き',

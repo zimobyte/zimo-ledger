@@ -21,14 +21,14 @@ import { setAppVersion, settingsView } from './views/settings.js';
 import { stakingView } from './views/staking.js';
 import { walletsView } from './views/wallets.js';
 
-const NAV: Record<Route, { icon: string; key?: 'nav.portfolio' | 'nav.assets' | 'nav.staking' | 'nav.activity' | 'nav.market' | 'nav.risk' | 'nav.alerts' | 'nav.wallets' | 'nav.settings'; label?: string }> = {
+const NAV: Record<Route, { icon: string; key?: 'nav.portfolio' | 'nav.assets' | 'nav.staking' | 'nav.activity' | 'nav.market' | 'nav.risk' | 'nav.safety' | 'nav.alerts' | 'nav.wallets' | 'nav.settings'; label?: string }> = {
   portfolio: { icon: 'pie', key: 'nav.portfolio' },
   assets: { icon: 'grid', key: 'nav.assets' },
   staking: { icon: 'layers', key: 'nav.staking' },
   activity: { icon: 'clock', key: 'nav.activity' },
   market: { icon: 'trending', key: 'nav.market' },
   risk: { icon: 'activity', key: 'nav.risk' },
-  safety: { icon: 'activity', label: 'Safety · امنیت' },
+  safety: { icon: 'shield', key: 'nav.safety' },
   alerts: { icon: 'bell', key: 'nav.alerts' },
   wallets: { icon: 'wallet', key: 'nav.wallets' },
   pro: { icon: 'star', label: 'Pro' },

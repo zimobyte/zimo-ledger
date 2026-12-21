@@ -232,6 +232,7 @@ export const en = {
   'settings.dropAtLeast': 'Down {n}% or more',
   'alerts.portfolioDown': 'Your portfolio is down {pct}% in 24 hours',
   'nav.risk': 'Risk',
+  'nav.safety': "Safety",
   'wallets.group': 'Group',
   'wallets.groupPlaceholder': 'Group (optional), for example Savings',
   'risk.overview': 'How your portfolio behaved',

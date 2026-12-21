@@ -323,6 +323,7 @@ export const pl: Partial<Record<TranslationKey, string>> = {
   'settings.dropAtLeast': "Spadek o {n}% lub więcej",
   'alerts.portfolioDown': "Twój portfel spadł o {pct}% w ciągu 24 godzin",
   'nav.risk': 'Ryzyko',
+  'nav.safety': "Bezpieczeństwo",
   'wallets.group': 'Grupa',
   'wallets.groupPlaceholder': 'Grupa (opcjonalnie), np. Oszczędności',
   'risk.overview': 'Jak zachowywał się Twój portfel',

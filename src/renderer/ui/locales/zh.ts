@@ -323,6 +323,7 @@ export const zh: Partial<Record<TranslationKey, string>> = {
   'settings.dropAtLeast': "下跌 {n}% 或更多",
   'alerts.portfolioDown': "你的投资组合在24小时内下跌了 {pct}%",
   'nav.risk': '风险',
+  'nav.safety': "安全",
   'wallets.group': '分组',
   'wallets.groupPlaceholder': '分组（可选），例如“储蓄”',
   'risk.overview': '您的投资组合表现',

@@ -323,6 +323,7 @@ export const ar: Partial<Record<TranslationKey, string>> = {
   'settings.dropAtLeast': "انخفاض {n}% أو أكثر",
   'alerts.portfolioDown': "محفظتك انخفضت بنسبة {pct}% خلال 24 ساعة",
   'nav.risk': 'المخاطر',
+  'nav.safety': "الأمان",
   'wallets.group': 'المجموعة',
   'wallets.groupPlaceholder': 'المجموعة (اختياري)، مثل المدخرات',
   'risk.overview': 'كيف تصرفت محفظتك',

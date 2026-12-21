@@ -312,6 +312,7 @@ export const fa: Partial<Record<TranslationKey, string>> = {
   'settings.dropAtLeast': "افت {n}٪ یا بیشتر",
   'alerts.portfolioDown': "پورتفولیوی شما در ۲۴ ساعت گذشته {pct}٪ افت کرده است",
   'nav.risk': 'ریسک',
+  'nav.safety': "امنیت",
   'wallets.group': 'گروه',
   'wallets.groupPlaceholder': 'گروه (اختیاری)، مثلاً پس‌انداز',
   'risk.overview': 'رفتار پورتفولیوی شما',

@@ -323,6 +323,7 @@ export const id: Partial<Record<TranslationKey, string>> = {
   'settings.dropAtLeast': "Turun {n}% atau lebih",
   'alerts.portfolioDown': "Portofolio Anda turun {pct}% dalam 24 jam",
   'nav.risk': 'Risiko',
+  'nav.safety': "Keamanan",
   'wallets.group': 'Grup',
   'wallets.groupPlaceholder': 'Grup (opsional), misalnya Tabungan',
   'risk.overview': 'Bagaimana portofolio Anda bergerak',

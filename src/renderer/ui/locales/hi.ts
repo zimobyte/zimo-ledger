@@ -323,6 +323,7 @@ export const hi: Partial<Record<TranslationKey, string>> = {
   'settings.dropAtLeast': "{n}% या उससे अधिक गिरावट",
   'alerts.portfolioDown': "आपका पोर्टफोलियो 24 घंटे में {pct}% गिरा है",
   'nav.risk': 'जोखिम',
+  'nav.safety': "सुरक्षा",
   'wallets.group': 'समूह',
   'wallets.groupPlaceholder': 'समूह (वैकल्पिक), जैसे बचत',
   'risk.overview': 'आपके पोर्टफोलियो का प्रदर्शन',

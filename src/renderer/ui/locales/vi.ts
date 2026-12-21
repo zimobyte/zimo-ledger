@@ -323,6 +323,7 @@ export const vi: Partial<Record<TranslationKey, string>> = {
   'settings.dropAtLeast': "Giảm {n}% trở lên",
   'alerts.portfolioDown': "Danh mục của bạn đã giảm {pct}% trong 24 giờ",
   'nav.risk': 'Rủi ro',
+  'nav.safety': "Bảo mật",
   'wallets.group': 'Nhóm',
   'wallets.groupPlaceholder': 'Nhóm (tùy chọn), ví dụ Tiết kiệm',
   'risk.overview': 'Danh mục của bạn đã biến động thế nào',

@@ -323,6 +323,7 @@ export const ko: Partial<Record<TranslationKey, string>> = {
   'settings.dropAtLeast': "{n}% 이상 하락",
   'alerts.portfolioDown': "포트폴리오가 24시간 동안 {pct}% 하락했습니다",
   'nav.risk': '위험',
+  'nav.safety': "보안",
   'wallets.group': '그룹',
   'wallets.groupPlaceholder': '그룹(선택), 예: 저축',
   'risk.overview': '포트폴리오의 움직임',

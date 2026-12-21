@@ -323,6 +323,7 @@ export const uk: Partial<Record<TranslationKey, string>> = {
   'settings.dropAtLeast': "Падіння на {n}% і більше",
   'alerts.portfolioDown': "Ваш портфель впав на {pct}% за 24 години",
   'nav.risk': 'Ризик',
+  'nav.safety': "Безпека",
   'wallets.group': 'Група',
   'wallets.groupPlaceholder': 'Група (необов’язково), наприклад «Заощадження»',
   'risk.overview': 'Як поводився ваш портфель',

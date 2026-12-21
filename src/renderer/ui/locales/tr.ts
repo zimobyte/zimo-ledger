@@ -323,6 +323,7 @@ export const tr: Partial<Record<TranslationKey, string>> = {
   'settings.dropAtLeast': "%{n} veya daha fazla düşüş",
   'alerts.portfolioDown': "Portföyünüz 24 saatte %{pct} düştü",
   'nav.risk': 'Risk',
+  'nav.safety': "Güvenlik",
   'wallets.group': 'Grup',
   'wallets.groupPlaceholder': 'Grup (isteğe bağlı), örneğin Birikim',
   'risk.overview': 'Portföyünüz nasıl davrandı',

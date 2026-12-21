@@ -323,6 +323,7 @@ export const nl: Partial<Record<TranslationKey, string>> = {
   'settings.dropAtLeast': "Daling van {n}% of meer",
   'alerts.portfolioDown': "Je portefeuille is in 24 uur {pct}% gedaald",
   'nav.risk': 'Risico',
+  'nav.safety': "Veiligheid",
   'wallets.group': 'Groep',
   'wallets.groupPlaceholder': 'Groep (optioneel), bijvoorbeeld Sparen',
   'risk.overview': 'Hoe je portefeuille zich gedroeg',
